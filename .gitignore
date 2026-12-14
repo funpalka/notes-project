@@ -1,0 +1,17 @@
+C:\Users\funpa\IdeaProjects\notes-project>dir /a notes-service\.git
+ Том в устройстве C не имеет метки.
+ Серийный номер тома: 5CC0-4FD7
+
+ Содержимое папки C:\Users\funpa\IdeaProjects\notes-project\notes-service
+
+Файл не найден
+
+C:\Users\funpa\IdeaProjects\notes-project>dir /a notes-gateway\.git
+ Том в устройстве C не имеет метки.
+ Серийный номер тома: 5CC0-4FD7
+
+ Содержимое папки C:\Users\funpa\IdeaProjects\notes-project\notes-gateway
+
+Файл не найден
+
+C:\Users\funpa\IdeaProjects\notes-project>^A
