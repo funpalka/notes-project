@@ -1,0 +1,15 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: notes-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: notes-route
+              uri: ${NOTES_SERVICE_URL:http://localhost:8080}
+              predicates:
+                - Path=/notes/**
