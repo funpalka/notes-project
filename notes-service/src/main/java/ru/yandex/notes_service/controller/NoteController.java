@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,10 +32,32 @@ public class NoteController {
     // POST /notes
 
     @PostMapping
-    public ResponseEntity<Note> create(@Valid @RequestBody CreateNoteRequest request) {
-        Note note = noteService.create(request.title(), request.content(), request.author());
+    public ResponseEntity<Note> create(
+            @Valid @RequestBody CreateNoteRequest request,
+            Authentication authentication
+    ) {
+        String author = authentication.getName();
+        Note note = noteService.create(request.title(), request.content(), author);
         URI uri = URI.create("/notes/" + note.getId());
         return ResponseEntity.created(uri).body(note);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Note> update(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateNoteRequest request,
+            Authentication authentication
+    ) {
+        String author = authentication.getName();
+        return ResponseEntity.ok(
+                noteService.update(id, request.title(), request.content(), author)
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id, Authentication authentication) {
+        noteService.delete(id, authentication.getName());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
@@ -47,26 +70,15 @@ public class NoteController {
         return ResponseEntity.ok(noteService.getAll());
     }
 
-
-    @PutMapping("/{id}")
-    public ResponseEntity<Note> update(
-            @PathVariable Long id,
-            @Valid @RequestBody CreateNoteRequest request
-    ) {
-        return ResponseEntity.ok(noteService.update(id, request.title(), request.content(), request.author()));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        noteService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @PostMapping("/import")
     public ResponseEntity<List<Note>> importNotes(
-            @Valid @RequestBody List<@Valid CreateNoteRequest> requests
+            @Valid @RequestBody List<@Valid CreateNoteRequest> requests,
+            Authentication authentication
     ) {
-        List<Note> notes = noteService.importNotes(requests);
+        List<Note> notes = noteService.importNotes(
+                requests,
+                authentication.getName()
+        );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(notes);
     }
